@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Script Penjelasan — TaniRuang (PBO Laravel 39 Pertanian)</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; color: #1a1a1a; }
+  h1 { font-size: 20pt; color: #1b5e20; margin-bottom: 4px; }
+  h2 { font-size: 14pt; color: #1b5e20; border-bottom: 2px solid #a5d6a7; padding-bottom: 4px; margin-top: 26px; }
+  h3 { font-size: 11.5pt; color: #2e7d32; margin-top: 16px; }
+  .subtitle { color: #555; margin-bottom: 18px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #e8f5e9; }
+  code, .mono { font-family: Consolas, monospace; font-size: 9pt; background: #f1f8e9; padding: 1px 4px; border-radius: 3px; }
+  .box { background: #f1f8e9; border-left: 4px solid #43a047; padding: 10px 14px; margin: 12px 0; }
+  .warn { background: #fff8e1; border-left: 4px solid #f9a825; padding: 10px 14px; margin: 12px 0; }
+  .script { background: #fafafa; border: 1px solid #ddd; padding: 12px 16px; margin: 10px 0; font-size: 10pt; }
+  .script p { margin: 6px 0; }
+  .time { font-weight: bold; color: #1565c0; }
+  ul { margin: 6px 0 6px 20px; }
+  li { margin: 3px 0; }
+  .pagebreak { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>Script Penjelasan &amp; Demonstrasi Project</h1>
+<div class="subtitle">
+  <strong>TaniRuang — Sistem Manajemen Pertanian</strong> &nbsp;|&nbsp;
+  Mata Kuliah: Pemrograman Berorientasi Objek (PBO) — Laravel &nbsp;|&nbsp;
+  Repository: <span class="mono">pbo-laravel-39-pertanian</span>
+</div>
+
+<div class="box">
+<b>Identitas Mahasiswa</b><br>
+Nama: Agil Nopriatama &nbsp;•&nbsp; NPM: 2025606601048 &nbsp;•&nbsp; Kelas: PBO-A
+</div>
+
+<h2>1. Deskripsi Aplikasi</h2>
+<p>
+TaniRuang adalah aplikasi website berbasis Laravel untuk membantu petani dan pengelola lahan mencatat serta
+mengelola siklus budidaya pertanian secara digital. Aplikasi ini menggantikan pencatatan manual (buku/dokumen
+lepas) dengan sistem terpusat yang mencakup data <strong>lahan</strong>, <strong>tanaman (komoditas)</strong>,
+<strong>jadwal tanam</strong>, dan <strong>hasil panen</strong>, lengkap dengan dashboard ringkasan, laporan produksi,
+dan estimasi hasil panen.
+</p>
+<p><strong>Latar belakang masalah:</strong> banyak petani skala kecil kesulitan mencatat jadwal tanam, jadwal pemupukan,
+dan hasil panen antar-multi lahan. Akibatnya sering terjadi tumpang tindih jadwal tanam di lahan yang sama,
+kehilangan catatan produksi, dan sulit memperkirakan hasil panen. TaniRuang menjawab kebutuhan ini dengan aturan
+bisnis yang ketat (satu jadwal aktif per lahan, satu catatan panen per jadwal) serta estimasi hasil berbasis
+jenis tanaman dan luas lahan.
+</p>
+<p><strong>Fitur pembeda (unik):</strong> fitur <em>Estimasi Hasil Panen</em> dan <em>Laporan Produksi</em> — dashboard
+memperkirakan panen (kg) untuk setiap jadwal aktif berdasarkan kategori tanaman (Pangan vs Hortikultura)
+menggunakan class domain buatan sendiri (<span class="mono">CropPlant</span>, <span class="mono">FoodCrop</span>,
+<span class="mono">HorticultureCrop</span>), serta laporan nilai jual dihitung dari catatan harga per kg.
+</p>
+
+<h2>2. Pemetaan Syarat Minimal Fitur</h2>
+<table>
+  <tr><th>Syarat Tugas</th><th>Implementasi di TaniRuang</th></tr>
+  <tr><td>Autentikasi (Login/Logout)</td><td>Halaman login, register, logout — <span class="mono">AuthController</span>, <span class="mono">routes/web.php</span></td></tr>
+  <tr><td>Hak Akses 2 Role</td><td>Role <strong>Admin</strong> &amp; <strong>User</strong>; middleware <span class="mono">EnsureUserIsAdmin</span>; User hanya melihat data miliknya, Admin melihat semua data + direktori pengguna</td></tr>
+  <tr><td>Dashboard</td><td>Ringkasan jumlah/luas lahan, siklus aktif, total panen, jadwal panen terdekat, dan estimasi hasil — <span class="mono">DashboardController</span></td></tr>
+  <tr><td>CRUD 4 Entitas</td><td>Lahan, Tanaman, Jadwal Tanam, Hasil Panen — <span class="mono">FarmResourceController</span> (index/create/store/edit/update/destroy)</td></tr>
+  <tr><td>Database ≥5 Tabel, ≥3 Relasi</td><td>Tabel: <span class="mono">users, lands, crops, planting_schedules, harvests</span>. Relasi: User→Land/Crop/Schedule/Harvest (hasMany), Schedule→Land &amp; Crop (belongsTo), Schedule→Harvest (hasMany)</td></tr>
+  <tr><td>Validasi &amp; Keamanan</td><td>Validasi form via <span class="mono">$request-&gt;validate()</span> + <span class="mono">Rule::exists</span> kepemilikan data, <span class="mono">Rule::in</span>, <span class="mono">unique</span>; proteksi akses per-user</td></tr>
+  <tr><td>Pencarian &amp; Filter</td><td>Pencarian teks (<span class="mono">?q=</span>) lintas kolom &amp; relasi, filter status lahan/jadwal, filter kualitas panen — <span class="mono">FarmResourceController::index()</span></td></tr>
+  <tr><td>Laporan</td><td>Halaman <span class="mono">/reports</span>: rekap panen per bulan, total kg, total nilai jual</td></tr>
+  <tr><td>UI Responsif</td><td>Blade + CSS, layout responsif berbahasa Indonesia</td></tr>
+  <tr><td>Aturan Bisnis</td><td>Satu jadwal aktif (planned/growing) per lahan; satu catatan panen per jadwal; transisi status lahan otomatis</td></tr>
+</table>
+
+<h2 class="pagebreak">3. Pemetaan Implementasi 14 Materi PBO</h2>
+<table>
+  <tr><th>No</th><th>Konsep PBO</th><th>Class / Implementasi</th><th>Lokasi File</th></tr>
+  <tr><td>1–2</td><td>Class &amp; Object</td><td><span class="mono">Land, Crop, PlantingSchedule, Harvest</span> (Model), <span class="mono">HarvestReport</span>, <span class="mono">PlantingService</span>, <span class="mono">InvalidPlantingException</span></td><td><span class="mono">app/Models/*</span>, <span class="mono">app/Domain/Harvest/HarvestReport.php</span>, <span class="mono">app/Services/PlantingService.php</span>, <span class="mono">app/Exceptions/InvalidPlantingException.php</span></td></tr>
+  <tr><td>3</td><td>Property &amp; Method</td><td>Properti model + method bisnis: <span class="mono">Crop::estimatedYield()</span>, <span class="mono">Crop::yieldEstimator()</span>, <span class="mono">HarvestReport::summary()</span>, <span class="mono">User::isAdmin()</span></td><td><span class="mono">app/Models/Crop.php</span>, <span class="mono">app/Domain/Harvest/HarvestReport.php</span>, <span class="mono">app/Models/User.php</span></td></tr>
+  <tr><td>4</td><td>Constructor &amp; Destructor</td><td><span class="mono">CropPlant::__construct()</span> (promosi properti <span class="mono">private float $targetYieldPerHectare</span> + pemanggilan <span class="mono">setName()</span>) dan <span class="mono">__destruct()</span> untuk membersihkan state; <span class="mono">HarvestReport::__construct()</span></td><td><span class="mono">app/Domain/Crops/CropPlant.php</span>, <span class="mono">app/Domain/Harvest/HarvestReport.php</span></td></tr>
+  <tr><td>5</td><td>Encapsulation</td><td>Properti <span class="mono">private</span>/<span class="mono">protected</span> (<span class="mono">CropPlant::$name</span>, <span class="mono">$targetYieldPerHectare</span>, <span class="mono">HarvestReport::$quantityKg</span>) dengan getter/setter (<span class="mono">getName()</span>, <span class="mono">setName()</span> yang memvalidasi nama tidak kosong)</td><td><span class="mono">app/Domain/Crops/CropPlant.php</span>, <span class="mono">app/Domain/Harvest/HarvestReport.php</span></td></tr>
+  <tr><td>6</td><td>Inheritance</td><td>Abstract <span class="mono">CropPlant</span> diturunkan ke <span class="mono">FoodCrop</span> dan <span class="mono">HorticultureCrop</span> via <span class="mono">extends</span></td><td><span class="mono">app/Domain/Crops/CropPlant.php</span>, <span class="mono">FoodCrop.php</span>, <span class="mono">HorticultureCrop.php</span></td></tr>
+  <tr><td>7</td><td>Polymorphism</td><td>Overriding <span class="mono">estimateYield()</span> (faktor 0.92 vs 0.85) dan <span class="mono">cropType()</span> ('Pangan' vs 'Hortikultura'); dipanggil polymorphic lewat <span class="mono">Crop::yieldEstimator()</span></td><td><span class="mono">app/Domain/Crops/FoodCrop.php</span>, <span class="mono">HorticultureCrop.php</span>, <span class="mono">app/Models/Crop.php</span></td></tr>
+  <tr><td>8</td><td>Abstraction</td><td><span class="mono">abstract class CropPlant</span> tidak dapat diinstansiasi; mendefinisikan <span class="mono">abstract public function cropType()</span> dan method konkret bersama (<span class="mono">getName</span>, <span class="mono">setName</span>, <span class="mono">targetYieldPerHectare</span>)</td><td><span class="mono">app/Domain/Crops/CropPlant.php</span></td></tr>
+  <tr><td>9</td><td>Interface</td><td><span class="mono">interface YieldEstimator</span> sebagai kontrak <span class="mono">estimateYield(float $areaHectares): float</span>; di-<span class="mono">implements</span> oleh <span class="mono">CropPlant</span> dan dipakai sebagai return type di <span class="mono">Crop::yieldEstimator()</span></td><td><span class="mono">app/Domain/Crops/YieldEstimator.php</span></td></tr>
+  <tr><td>10</td><td>Static, Final &amp; Trait</td><td>Trait <span class="mono">TracksHarvestStatistics</span> (method <span class="mono">yieldPerHectare()</span>) dipakai <span class="mono">HarvestReport</span> via <span class="mono">use</span>; method <span class="mono">static HarvestReport::formatKilograms()</span></td><td><span class="mono">app/Domain/Harvest/TracksHarvestStatistics.php</span>, <span class="mono">HarvestReport.php</span></td></tr>
+  <tr><td>11</td><td>Exception Handling</td><td>Custom exception <span class="mono">InvalidPlantingException extends RuntimeException</span>; dilempar oleh <span class="mono">PlantingService::ensureLandIsAvailable()</span> dan controller, ditangkap <span class="mono">try-catch</span> di <span class="mono">FarmResourceController::store()/update()</span> lalu dikembalikan sebagai error validasi bisnis; transaksi DB via <span class="mono">DB::transaction()</span></td><td><span class="mono">app/Exceptions/InvalidPlantingException.php</span>, <span class="mono">app/Services/PlantingService.php</span>, <span class="mono">app/Http/Controllers/FarmResourceController.php</span></td></tr>
+  <tr><td>12</td><td>Relasi Objek &amp; Database</td><td>5 model Eloquent dengan relasi: <span class="mono">User hasMany Land/Crop/PlantingSchedule/Harvest</span>; <span class="mono">Land hasMany PlantingSchedule</span>; <span class="mono">Crop hasMany PlantingSchedule</span>; <span class="mono">PlantingSchedule belongsTo Land/Crop, hasMany Harvest</span>; <span class="mono">Harvest belongsTo PlantingSchedule</span></td><td><span class="mono">app/Models/*.php</span>, <span class="mono">database/migrations/2026_12_14_00000{2..5}_*.php</span></td></tr>
+  <tr><td>13</td><td>MVC &amp; Service Layer</td><td>Routing <span class="mono">routes/web.php</span> → Controller (<span class="mono">AuthController, DashboardController, FarmResourceController, AdminController</span>) → Service (<span class="mono">PlantingService</span> menampung logika bisnis penjadwalan) → Model → View Blade; middleware <span class="mono">EnsureUserIsAdmin</span></td><td><span class="mono">routes/web.php</span>, <span class="mono">app/Http/Controllers/*</span>, <span class="mono">app/Services/PlantingService.php</span>, <span class="mono">resources/views/*</span></td></tr>
+  <tr><td>14</td><td>Testing &amp; Publikasi</td><td>Unit test <span class="mono">tests/Unit/CropYieldTest.php</span> (menguji polimorphism estimasi hasil), feature test <span class="mono">tests/Feature/FarmManagementTest.php</span>; README.md + riwayat commit bertahap + video demo YouTube</td><td><span class="mono">tests/</span>, <span class="mono">README.md</span></td></tr>
+</table>
+
+<h2>4. Penjelasan Singkat Tiap Class Domain</h2>
+<ul>
+  <li><span class="mono">CropPlant</span> (abstract): induk hierarki tanaman. Menyimpan nama &amp; target hasil per hektar, memvalidasi nama lewat setter, dan mendeklarasikan method abstrak <span class="mono">cropType()</span>.</li>
+  <li><span class="mono">FoodCrop</span>: tanaman pangan — estimasi = luas × target × <strong>0.92</strong>.</li>
+  <li><span class="mono">HorticultureCrop</span>: hortikultura — estimasi = luas × target × <strong>0.85</strong>.</li>
+  <li><span class="mono">YieldEstimator</span>: interface kontrak perhitungan estimasi hasil.</li>
+  <li><span class="mono">HarvestReport</span>: merekap total panen → quantity, luas, dan hasil per hektar (memakai trait <span class="mono">TracksHarvestStatistics</span>), plus formatter statis kilogram.</li>
+  <li><span class="mono">PlantingService</span>: service layer yang menjamin aturan bisnis penjadwalan — lahan tidak boleh punya dua jadwal aktif; status lahan ikut berubah otomatis; semua dibungkus transaksi database.</li>
+  <li><span class="mono">InvalidPlantingException</span>: exception kustom untuk pelanggaran aturan bisnis penanaman/panen.</li>
+</ul>
+
+<h2 class="pagebreak">5. Script Narasi Video Demonstrasi (15–20 Menit)</h2>
+<p class="subtitle">Berikut naskah narasi yang mengikuti alur waktu wajib pada brief tugas.</p>
+
+<div class="script">
+<p><span class="time">00:00 – 02:00 — Perkenalan</span></p>
+<p>"Assalamu'alaikum warahmatullahi wabarakatuh. Perkenalkan saya Agil Nopriatama, NPM 2025606601048,
+mahasiswa kelas PBO-A. Kali ini saya akan mempresentasikan project praktikum Pemrograman Berorientasi Objek
+menggunakan Laravel, yaitu <strong>TaniRuang — Sistem Manajemen Pertanian</strong>, repository
+pbo-laravel-39-pertanian di GitHub."</p>
+</div>
+
+<div class="script">
+<p><span class="time">02:00 – 04:00 — Latar Belakang &amp; Kebutuhan Sistem</span></p>
+<p>"Petani skala kecil kesulitan mencatat jadwal tanam, pemupukan, dan panen di banyak lahan sekaligus.
+Akibatnya sering terjadi tumpang tindih jadwal di lahan yang sama dan hilangnya catatan produksi. TaniRuang
+dibangun untuk menyelesaikan masalah ini: satu aplikasi terpusat untuk mengelola lahan, tanaman, jadwal tanam,
+dan hasil panen — dengan aturan bisnis seperti larangan dua jadwal aktif di lahan yang sama, serta fitur unik
+berupa estimasi hasil panen dan laporan nilai jual."</p>
+</div>
+
+<div class="script">
+<p><span class="time">04:00 – 07:00 — Demonstrasi Fitur Website (Live Demo)</span></p>
+<p>"Saya login sebagai admin terlebih dahulu... Di dashboard terlihat ringkasan jumlah lahan, total luas,
+siklus aktif, total panen, jadwal panen terdekat, dan estimasi hasil. Sekarang saya tunjukkan menu Lahan —
+tambah, ubah, hapus data lahan. Lanjut ke Tanaman, lalu Jadwal Tanam — perhatikan ketika saya mencoba membuat
+jadwal baru di lahan yang sudah aktif, sistem menolak dengan pesan error karena aturan bisnis. Terakhir Hasil
+Panen, halaman Laporan produksi bulanan, dan direktori pengguna khusus admin. Untuk role user, saya logout lalu
+login sebagai petani — terlihat bahwa user hanya bisa melihat data miliknya sendiri."</p>
+</div>
+
+<div class="script">
+<p><span class="time">07:00 – 12:00 — Penjelasan Penerapan 14 Materi PBO</span></p>
+<p>"Sekarang saya jelaskan penerapan 14 materi PBO dalam project ini."</p>
+<ul>
+  <li><b>Materi 1–2, Class &amp; Object:</b> "Saya membuat class domain sendiri di folder <span class="mono">app/Domain</span> dan <span class="mono">app/Services</span>, seperti <span class="mono">CropPlant</span>, <span class="mono">HarvestReport</span>, dan <span class="mono">PlantingService</span>, di samping model Eloquent bawaan."</li>
+  <li><b>Materi 3, Property &amp; Method:</b> "Setiap class memiliki properti dan method yang merepresentasikan proses bisnis, misalnya <span class="mono">Crop::estimatedYield()</span> dan <span class="mono">HarvestReport::summary()</span>."</li>
+  <li><b>Materi 4, Constructor &amp; Destructor:</b> "Class <span class="mono">CropPlant</span> menggunakan constructor dengan property promotion untuk inisialisasi target hasil per hektar, serta destructor untuk membersihkan state objek."</li>
+  <li><b>Materi 5, Encapsulation:</b> "Properti saya buat private dan protected, akses hanya lewat getter dan setter. Contohnya <span class="mono">setName()</span> memvalidasi nama tanaman tidak boleh kosong."</li>
+  <li><b>Materi 6, Inheritance:</b> "Abstract class <span class="mono">CropPlant</span> diturunkan oleh dua child class: <span class="mono">FoodCrop</span> untuk tanaman pangan dan <span class="mono">HorticultureCrop</span> untuk hortikultura."</li>
+  <li><b>Materi 7, Polymorphism:</b> "Kedua child class meng-override method <span class="mono">estimateYield()</span> dan <span class="mono">cropType()</span> dengan perilaku berbeda — faktor 0.92 untuk pangan dan 0.85 untuk hortikultura — dan dipanggil secara polymorphic dari model Crop."</li>
+  <li><b>Materi 8, Abstraction:</b> "<span class="mono">CropPlant</span> adalah abstract class yang tidak bisa diinstansiasi langsung; ia mendefinisikan method abstrak <span class="mono">cropType()</span> dan method konkret yang dipakai bersama anak-anaknya."</li>
+  <li><b>Materi 9, Interface:</b> "Saya membuat interface <span class="mono">YieldEstimator</span> sebagai kontrak perilaku yang di-implements oleh CropPlant dan dijadikan return type di <span class="mono">Crop::yieldEstimator()</span>."</li>
+  <li><b>Materi 10, Static, Final &amp; Trait:</b> "Trait <span class="mono">TracksHarvestStatistics</span> berisi method <span class="mono">yieldPerHectare()</span> yang dipakai ulang oleh <span class="mono">HarvestReport</span>, dan ada method static <span class="mono">HarvestReport::formatKilograms()</span>."</li>
+  <li><b>Materi 11, Exception Handling:</b> "Saya membuat custom exception <span class="mono">InvalidPlantingException</span> yang dilempar oleh <span class="mono">PlantingService</span> saat aturan bisnis dilanggar, lalu ditangkap try-catch di controller dan ditampilkan sebagai pesan error ke user."</li>
+  <li><b>Materi 12, Relasi Objek &amp; Database:</b> "Lima model saling berelasi: User memiliki lahan, tanaman, jadwal, dan panen; jadwal tanam belongsTo lahan dan tanaman serta hasMany panen — semua melalui Eloquent ORM."</li>
+  <li><b>Materi 13, MVC &amp; Service Layer:</b> "Alur request: routes → controller → service layer <span class="mono">PlantingService</span> yang menampung logika bisnis → model → view Blade. Controller tetap tipis, logika penjadwalan terpusat di service."</li>
+  <li><b>Materi 14, Testing &amp; Publikasi:</b> "Saya menulis unit test untuk polimorphism estimasi hasil dan feature test untuk alur pengelolaan farm, dokumentasi README, riwayat commit bertahap, serta video demo ini."</li>
+</ul>
+</div>
+
+<div class="script">
+<p><span class="time">12:00 – 16:00 — Bedah Source Code</span></p>
+<p>"Sekarang saya buka source code-nya. Di <span class="mono">app/Domain/Crops</span> terlihat abstract class
+<span class="mono">CropPlant</span> dengan constructor, destructor, getter-setter, dan method abstrak. Lalu
+interface <span class="mono">YieldEstimator</span>, child class <span class="mono">FoodCrop</span> dan
+<span class="mono">HorticultureCrop</span> yang meng-override method. Di <span class="mono">app/Domain/Harvest</span>
+terdapat <span class="mono">HarvestReport</span> yang memakai trait <span class="mono">TracksHarvestStatistics</span>
+dan method static. Di <span class="mono">app/Exceptions</span> ada custom exception. Terakhir
+<span class="mono">app/Services/PlantingService</span> menunjukkan transaksi database dan aturan bisnis,
+serta middleware <span class="mono">EnsureUserIsAdmin</span> untuk hak akses."</p>
+</div>
+
+<div class="script">
+<p><span class="time">16:00 – 18:00 — Struktur Repository GitHub &amp; Riwayat Commit</span></p>
+<p>"Di repository GitHub ini terlihat struktur standar Laravel: folder app berisi Domain, Exceptions, Http,
+Models, Services; database berisi migrations dan seeders; resources berisi views Blade; routes; dan tests.
+Riwayat commit saya lakukan bertahap sesuai progres materi satu sampai empat belas, bukan sekaligus di akhir."</p>
+</div>
+
+<div class="script">
+<p><span class="time">18:00 – 20:00 — Kesimpulan &amp; Penutup</span></p>
+<p>"Demikian presentasi project TaniRuang. Melalui project ini saya mempelajari cara menerapkan empat belas
+konsep PBO — mulai dari class, inheritance, interface, trait, sampai exception handling dan service layer —
+dalam aplikasi Laravel yang nyata, bukan sekadar teori. Terima kasih atas perhatiannya, wassalamu'alaikum
+warahmatullahi wabarakatuh."</p>
+</div>
+
+<h2>6. Struktur Repository</h2>
+<pre style="font-family:Consolas,monospace;font-size:8.5pt;background:#f5f5f5;padding:12px;">
+pbo-laravel-39-pertanian/
+├── app/
+│   ├── Domain/
+│   │   ├── Crops/        CropPlant.php (abstract), FoodCrop.php, HorticultureCrop.php, YieldEstimator.php (interface)
+│   │   └── Harvest/      HarvestReport.php, TracksHarvestStatistics.php (trait)
+│   ├── Exceptions/       InvalidPlantingException.php
+│   ├── Http/Controllers/ AuthController, DashboardController, FarmResourceController, AdminController
+│   ├── Http/Middleware/  EnsureUserIsAdmin.php
+│   ├── Models/           User, Land, Crop, PlantingSchedule, Harvest
+│   ├── Services/         PlantingService.php
+│   └── Providers/        AppServiceProvider.php
+├── database/migrations/  users + role, lands, crops, planting_schedules, harvests
+├── database/seeders/     DatabaseSeeder.php (akun demo + data contoh)
+├── resources/views/      auth/, farm/, admin/, dashboard, reports, layouts
+├── routes/web.php        routing + middleware auth/admin
+├── tests/                Feature/FarmManagementTest.php, Unit/CropYieldTest.php
+└── README.md             dokumentasi lengkap + pemetaan PBO
+</pre>
+
+<h2>7. Panduan Instalasi (XAMPP)</h2>
+<pre style="font-family:Consolas,monospace;font-size:8.5pt;background:#f5f5f5;padding:12px;">
+cd C:\xampp\htdocs\pbo-laravel-39-pertanian
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+# Buat database "taniruang" di phpMyAdmin (utf8mb4_unicode_ci)
+# Atur DB_* di .env, lalu:
+php artisan migrate --seed
+php artisan serve        # atau akses via Apache: /pbo-laravel-39-pertanian/public
+php artisan test         # menjalankan pengujian
+</pre>
+<p><strong>Akun demo:</strong> admin <span class="mono">admin@taniruang.test</span> • user <span class="mono">petani@taniruang.test</span> • identitas <span class="mono">2025606601048@student.umpi.ac.id</span> — password: <span class="mono">password</span></p>
+
+<div class="warn">
+<b>Catatan kelengkapan tugas:</b> pastikan riwayat commit di GitHub dibuat bertahap per materi
+(dilarang satu commit di akhir), screenshot halaman CRUD sudah ditambahkan ke <span class="mono">docs/screenshots/</span>,
+dan tautan video YouTube sudah dicantumkan di README setelah diunggah.
+</div>
+
+</body>
+</html>

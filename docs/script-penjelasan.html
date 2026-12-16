@@ -91,6 +91,33 @@ menggunakan class domain buatan sendiri (<span class="mono">CropPlant</span>, <s
   <tr><td>14</td><td>Testing &amp; Publikasi</td><td>Unit test <span class="mono">tests/Unit/CropYieldTest.php</span> (menguji polimorphism estimasi hasil), feature test <span class="mono">tests/Feature/FarmManagementTest.php</span>; README.md + riwayat commit bertahap + video demo YouTube</td><td><span class="mono">tests/</span>, <span class="mono">README.md</span></td></tr>
 </table>
 
+<h2>3b. Rincian Lokasi File &amp; Baris per Konsep PBO</h2>
+<p>Penjelasan folder tempat class PBO diletakkan:</p>
+<ul>
+  <li><span class="mono">app/Domain/</span> — class buatan sendiri untuk logika domain bisnis (tanaman &amp; panen), <strong>bukan</strong> class bawaan Laravel.</li>
+  <li><span class="mono">app/Services/</span> — service layer yang menampung proses bisnis penjadwalan.</li>
+  <li><span class="mono">app/Exceptions/</span> — custom exception untuk pelanggaran aturan bisnis.</li>
+  <li><span class="mono">app/Models/</span> — model Eloquent yang berelasi dengan class domain.</li>
+  <li><span class="mono">app/Http/Controllers/</span> &amp; <span class="mono">app/Http/Middleware/</span> — lapisan MVC.</li>
+  <li><span class="mono">resources/views/</span> — tampilan Blade.</li>
+</ul>
+<table>
+  <tr><th>Materi</th><th>Class / Method Kunci</th><th>Folder</th><th>File</th><th>Baris</th></tr>
+  <tr><td>1–2 Class &amp; Object</td><td><span class="mono">CropPlant, FoodCrop, HorticultureCrop, YieldEstimator, HarvestReport, TracksHarvestStatistics, InvalidPlantingException, PlantingService</span> + 5 Model Eloquent</td><td><span class="mono">app/Domain/Crops, app/Domain/Harvest, app/Exceptions, app/Services, app/Models</span></td><td>lihat kolom file per class</td><td>class dideklarasikan di baris 5–10 tiap file</td></tr>
+  <tr><td>3 Property &amp; Method</td><td><span class="mono">Crop::yieldEstimator(), Crop::estimatedYield(), HarvestReport::summary(), User::isAdmin(), CropPlant::getName()/setName()</span></td><td><span class="mono">app/Models, app/Domain</span></td><td><span class="mono">Crop.php, User.php, HarvestReport.php, CropPlant.php</span></td><td>Crop.php:18–38 • User.php:20–43 • HarvestReport.php:16–23 • CropPlant.php:19–38</td></tr>
+  <tr><td>4 Constructor &amp; Destructor</td><td><span class="mono">__construct() + __destruct()</span></td><td><span class="mono">app/Domain/Crops, app/Domain/Harvest</span></td><td><span class="mono">CropPlant.php, HarvestReport.php</span></td><td>CropPlant.php:9–17 • HarvestReport.php:9</td></tr>
+  <tr><td>5 Encapsulation</td><td>Properti <span class="mono">private/protected</span> + getter/setter</td><td><span class="mono">app/Domain/Crops, app/Domain/Harvest</span></td><td><span class="mono">CropPlant.php, HarvestReport.php</span></td><td>CropPlant.php:7–9, 19–38 • HarvestReport.php:9</td></tr>
+  <tr><td>6 Inheritance</td><td><span class="mono">extends CropPlant</span></td><td><span class="mono">app/Domain/Crops</span></td><td><span class="mono">FoodCrop.php, HorticultureCrop.php</span> (parent: <span class="mono">CropPlant.php</span>)</td><td>deklarasi class baris 5 tiap file</td></tr>
+  <tr><td>7 Polymorphism</td><td>Override <span class="mono">cropType()</span> &amp; <span class="mono">estimateYield()</span></td><td><span class="mono">app/Domain/Crops + app/Models</span></td><td><span class="mono">FoodCrop.php, HorticultureCrop.php, Crop.php</span></td><td>FoodCrop.php:7–15 • HorticultureCrop.php:7–15 • dispatch Crop.php:28–38</td></tr>
+  <tr><td>8 Abstraction</td><td><span class="mono">abstract class CropPlant</span> + <span class="mono">abstract cropType()</span></td><td><span class="mono">app/Domain/Crops</span></td><td><span class="mono">CropPlant.php</span></td><td>deklarasi baris 5; method abstrak baris 40</td></tr>
+  <tr><td>9 Interface</td><td><span class="mono">interface YieldEstimator</span> + <span class="mono">implements</span></td><td><span class="mono">app/Domain/Crops</span></td><td><span class="mono">YieldEstimator.php, CropPlant.php</span></td><td>YieldEstimator.php:5–8 • implements CropPlant.php:5</td></tr>
+  <tr><td>10 Static, Final &amp; Trait</td><td><span class="mono">trait TracksHarvestStatistics</span>, <span class="mono">use</span> trait, <span class="mono">static formatKilograms()</span></td><td><span class="mono">app/Domain/Harvest</span></td><td><span class="mono">TracksHarvestStatistics.php, HarvestReport.php</span></td><td>trait baris 5–11 • use baris 7 • static baris 11–14</td></tr>
+  <tr><td>11 Exception Handling</td><td><span class="mono">InvalidPlantingException</span>, <span class="mono">throw</span>, <span class="mono">try-catch</span>, <span class="mono">DB::transaction()</span></td><td><span class="mono">app/Exceptions, app/Services, app/Http/Controllers</span></td><td><span class="mono">InvalidPlantingException.php, PlantingService.php, FarmResourceController.php</span></td><td>exception baris 7 • throw PlantingService.php:69 • try-catch FarmResourceController.php:92–112 &amp; 124–134</td></tr>
+  <tr><td>12 Relasi Objek &amp; DB</td><td>Method relasi Eloquent <span class="mono">hasMany/belongsTo</span></td><td><span class="mono">app/Models + database/migrations</span></td><td><span class="mono">User.php, Land.php, Crop.php, PlantingSchedule.php, Harvest.php</span></td><td>User.php:20–38 • Land.php:18–26 • Crop.php:18–26 • PlantingSchedule.php:21–39 • Harvest.php:24–32 • migrasi 2026_12_14_000001–000005</td></tr>
+  <tr><td>13 MVC &amp; Service Layer</td><td>Routes → Controllers → Service → Model → View</td><td><span class="mono">routes, app/Http, app/Services, app/Models, resources/views</span></td><td><span class="mono">web.php, FarmResourceController.php, PlantingService.php, EnsureUserIsAdmin.php</span></td><td>routes/web.php:9–36 • controller baris 18–281 • service baris 10–72 • middleware baris 9–17</td></tr>
+  <tr><td>14 Testing &amp; Publikasi</td><td>Unit test &amp; feature test</td><td><span class="mono">tests/Unit, tests/Feature</span></td><td><span class="mono">CropYieldTest.php, FarmManagementTest.php</span></td><td>CropYieldTest.php:9–21 • FarmManagementTest.php (seluruh file)</td></tr>
+</table>
+
 <h2>4. Penjelasan Singkat Tiap Class Domain</h2>
 <ul>
   <li><span class="mono">CropPlant</span> (abstract): induk hierarki tanaman. Menyimpan nama &amp; target hasil per hektar, memvalidasi nama lewat setter, dan mendeklarasikan method abstrak <span class="mono">cropType()</span>.</li>
